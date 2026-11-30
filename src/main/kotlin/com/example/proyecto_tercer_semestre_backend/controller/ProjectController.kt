@@ -3,6 +3,7 @@ package com.example.proyecto_tercer_semestre_backend.controller
 import com.example.proyecto_tercer_semestre_backend.dto.ProjectPatchRequest
 import com.example.proyecto_tercer_semestre_backend.dto.ProjectRequest
 import com.example.proyecto_tercer_semestre_backend.dto.ProjectResponse
+import com.example.proyecto_tercer_semestre_backend.dto.UserResponse
 import com.example.proyecto_tercer_semestre_backend.service.ProjectService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -26,6 +27,9 @@ class ProjectController(private val projectService: ProjectService) {
 
     @GetMapping("/{id}")
     fun findById(@PathVariable id: Long): ProjectResponse = projectService.findById(id)
+
+    @GetMapping("/{id}/candidates")
+    fun findCandidates(@PathVariable id: Long): List<UserResponse> = projectService.findCandidates(id)
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

@@ -3,6 +3,7 @@ package com.example.proyecto_tercer_semestre_backend.service
 import com.example.proyecto_tercer_semestre_backend.dto.ProjectPatchRequest
 import com.example.proyecto_tercer_semestre_backend.dto.ProjectRequest
 import com.example.proyecto_tercer_semestre_backend.dto.ProjectResponse
+import com.example.proyecto_tercer_semestre_backend.dto.UserResponse
 import com.example.proyecto_tercer_semestre_backend.dto.toResponse
 import com.example.proyecto_tercer_semestre_backend.exception.ResourceNotFoundException
 import com.example.proyecto_tercer_semestre_backend.model.Project
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional
 class ProjectService(
     private val projectRepository: ProjectRepository,
     private val skillService: SkillService,
+    private val userService: UserService,
 ) {
 
     @Transactional(readOnly = true)
@@ -54,6 +56,13 @@ class ProjectService(
     fun delete(id: Long) {
         if (!projectRepository.existsById(id)) throw notFound(id)
         projectRepository.deleteById(id)
+    }
+
+    // Usuarios activos que tienen al menos una de las habilidades que pide el proyecto.
+    @Transactional(readOnly = true)
+    fun findCandidates(id: Long): List<UserResponse> {
+        val skillIds = findProject(id).skills.mapNotNull { it.id }
+        return userService.findActiveWithAnySkill(skillIds)
     }
 
     private fun copyRequestInto(project: Project, request: ProjectRequest) {
